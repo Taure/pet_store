@@ -12,6 +12,7 @@ A sample REST API built with [Nova](https://github.com/novaframework/nova) and [
 - **Nova routing** — `pet_store_router.erl` maps HTTP verbs to controller functions
 - **Authentication** — bcrypt password hashing, session tokens with SHA-256, cookie-based sessions
 - **Resource ownership** — pets belong to users; create/update/delete require authentication and ownership
+- **HTML pages**: [Arizona](https://github.com/arizona-framework/arizona) `?html` templates in `src/views/`, rendered server-side from Nova controllers
 
 ## API Endpoints
 
@@ -50,6 +51,7 @@ pet_store/
 │   │   ├── pets_page_controller.erl   # Pet HTML pages
 │   │   ├── auth_page_controller.erl   # Auth HTML pages
 │   │   └── pet_store_*_controller.erl # User/session API controllers
+│   ├── views/                         # Arizona templates and layout
 │   ├── migrations/                    # Versioned DDL migrations
 │   ├── pet_store_app.erl             # Application start
 │   ├── pet_store_sup.erl             # Supervisor
@@ -72,7 +74,7 @@ pet_store/
 
 ### Prerequisites
 
-- Erlang/OTP 27+
+- Erlang/OTP 29+
 - Docker (for PostgreSQL)
 
 ### Setup
