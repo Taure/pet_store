@@ -22,7 +22,7 @@ config() ->
         pool => pet_store_repo,
         database => Database,
         hostname => <<"localhost">>,
-        port => 5432,
+        port => application:get_env(pet_store, db_port, 5432),
         username => <<"postgres">>,
         password => <<"postgres">>,
         pool_size => 10
