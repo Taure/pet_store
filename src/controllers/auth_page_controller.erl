@@ -7,8 +7,8 @@
 -define(COOKIE_NAME, <<"session_token">>).
 -define(COOKIE_OPTS, #{path => <<"/">>, http_only => true, max_age => 14 * 24 * 60 * 60}).
 
-register_page(Req) ->
-    render_view(register_view, #{}, Req).
+register_page(_Req) ->
+    pet_store_page:render(register_view, #{}).
 
 register(Req) ->
     {ok, FormData, _Req1} = cowboy_req:read_urlencoded_body(Req),
@@ -20,11 +20,11 @@ register(Req) ->
             {redirect, "/", Req1};
         {error, #kura_changeset{} = CS} ->
             Errors = pet_store_accounts:format_errors(CS),
-            render_view(register_view, #{errors => Errors}, Req)
+            pet_store_page:render(register_view, #{errors => Errors})
     end.
 
-login_page(Req) ->
-    render_view(login_view, #{}, Req).
+login_page(_Req) ->
+    pet_store_page:render(login_view, #{}).
 
 login(Req) ->
     {ok, FormData, _Req1} = cowboy_req:read_urlencoded_body(Req),
@@ -37,7 +37,7 @@ login(Req) ->
             Req1 = cowboy_req:set_resp_cookie(?COOKIE_NAME, Token, Req, ?COOKIE_OPTS),
             {redirect, "/", Req1};
         {error, _} ->
-            render_view(login_view, #{error => <<"Invalid email or password">>}, Req)
+            pet_store_page:render(login_view, #{error => ~"Invalid email or password"})
     end.
 
 logout(Req) ->
@@ -60,10 +60,3 @@ get_session_token(Req) ->
         undefined -> {error, not_found};
         _ -> {ok, Token}
     end.
-
-render_view(ViewMod, MountArg, Req) ->
-    ArizonaReq = arizona_cowboy_request:new(Req),
-    View = ViewMod:mount(MountArg, ArizonaReq),
-    {Html, _View} = arizona_renderer:render_layout(View),
-    {status, 200, #{<<"content-type">> => <<"text/html; charset=utf-8">>},
-        iolist_to_binary(Html)}.
