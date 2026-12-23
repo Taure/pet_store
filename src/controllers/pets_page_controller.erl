@@ -6,11 +6,7 @@
 
 index(Req) ->
     CurrentUser = pet_store_auth:get_current_user(Req),
-    ArizonaReq = arizona_cowboy_request:new(Req),
-    View = pets_list_view:mount(#{current_user => CurrentUser}, ArizonaReq),
-    {Html, _View} = arizona_renderer:render_layout(View),
-    {status, 200, #{<<"content-type">> => <<"text/html; charset=utf-8">>},
-        iolist_to_binary(Html)}.
+    pet_store_page:render(pets_list_view, #{current_user => CurrentUser}).
 
 create(Req) ->
     case pet_store_auth:get_current_user(Req) of

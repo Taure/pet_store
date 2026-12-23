@@ -2,13 +2,13 @@
 -behaviour(kura_schema).
 -include_lib("kura/include/kura.hrl").
 
--export([table/0, fields/0]).
+-export([table/0, fields/0, indexes/0]).
 -export([registration_changeset/2, password_changeset/2, email_changeset/2]).
 
 table() -> <<"users">>.
 
 fields() ->
-    [#kura_field{name = id, type = id, primary_key = true, nullable = false},
+    [#kura_field{name = id, type = id, primary_key = true},
      #kura_field{name = email, type = string, nullable = false},
      #kura_field{name = hashed_password, type = string, nullable = false},
      #kura_field{name = confirmed_at, type = utc_datetime},
@@ -16,6 +16,9 @@ fields() ->
      #kura_field{name = updated_at, type = utc_datetime},
      #kura_field{name = password, type = string, virtual = true},
      #kura_field{name = password_confirmation, type = string, virtual = true}].
+
+indexes() ->
+    [{[email], #{unique => true}}].
 
 registration_changeset(Data, Params) ->
     CS = kura_changeset:cast(pet_store_user, Data, Params,
@@ -59,7 +62,7 @@ validate_password_confirmation(CS) ->
 maybe_hash_password(#kura_changeset{valid = true} = CS) ->
     case kura_changeset:get_change(CS, password) of
         undefined -> CS;
-        Password ->
+        Password when is_binary(Password) ->
             {ok, Salt} = bcrypt:gen_salt(),
             {ok, Hash} = bcrypt:hashpw(binary_to_list(Password), Salt),
             Hashed = list_to_binary(Hash),

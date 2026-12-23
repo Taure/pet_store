@@ -8,7 +8,7 @@
         stdlib,
         nova,
         kura,
-        arizona_core,
+        arizona,
         bcrypt
     ]},
     {env, []},

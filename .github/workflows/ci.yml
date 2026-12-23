@@ -8,12 +8,17 @@ on:
 
 jobs:
   ci:
-    uses: Taure/erlang-ci/.github/workflows/ci.yml@v1
+    uses: Taure/erlang-ci/.github/workflows/ci.yml@v2.13.1
+    permissions:
+      contents: write
+      pull-requests: write
     with:
-      otp-version: '28'
-      enable-eunit: false
+      version-file: '.tool-versions'
+      otp-matrix: '["29.2.1"]'
+      enable-eunit: true
       enable-ct: true
       ct-config: 'config/test_sys.config'
-      postgres: true
-      postgres-version: '17'
-      postgres-db: 'pet_store_test'
+      extra-services-compose: 'docker-compose.ci.yml'
+      enable-elp-lint: true
+      enable-elp-eqwalize: true
+      elp-eqwalize-scope: 'all'
