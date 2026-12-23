@@ -62,7 +62,7 @@ validate_password_confirmation(CS) ->
 maybe_hash_password(#kura_changeset{valid = true} = CS) ->
     case kura_changeset:get_change(CS, password) of
         undefined -> CS;
-        Password ->
+        Password when is_binary(Password) ->
             {ok, Salt} = bcrypt:gen_salt(),
             {ok, Hash} = bcrypt:hashpw(binary_to_list(Password), Salt),
             Hashed = list_to_binary(Hash),
